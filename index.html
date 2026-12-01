@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Find Bengaluru Metro stations, plan your journey and discover nearby places with OpenStreetMap.">
+  <title>Smart Bengaluru Metro Station Guide with Nearby Places Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script defer src="stations.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Bengaluru Metro Guide home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M7 25V9.5A3.5 3.5 0 0 1 10.5 6h11A3.5 3.5 0 0 1 25 9.5V25M7 15h18M10 25l-3 3m15-3 3 3M11 10v1m10-1v1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="20" r="1.4" fill="currentColor"/><circle cx="21" cy="20" r="1.4" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-copy"><strong>Bengaluru Metro</strong><small>STATION & CITY GUIDE</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#stations">Stations</a>
+      <a href="#lines">Metro lines</a>
+      <a href="#nearby-map">Nearby places</a>
+    </nav>
+    <a class="header-link" href="https://english.bmrc.co.in/" target="_blank" rel="noopener noreferrer">Official BMRCL <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-map-lines"><span></span><span></span><span></span><span></span></div>
+        <div class="hero-station-pin"><span>🚇</span></div>
+        <div class="hero-label label-central">MAJESTIC</div><div class="hero-label label-east">WHITEFIELD</div>
+        <div class="hero-label label-south">LALBAGH</div>
+      </div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="live-dot"></span> YOUR CITY, CONNECTED</div>
+        <h1 id="hero-title">Bengaluru Metro<br><span>Guide</span></h1>
+        <p class="hero-lede">Find your station, discover what’s around it, and make every city connection count.</p>
+        <form class="search-wrap" id="station-search-form" role="search" autocomplete="off">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+          </span>
+          <label class="sr-only" for="station-search">Search Bengaluru Metro stations</label>
+          <input id="station-search" type="search" placeholder="Search a station — try Majestic" aria-autocomplete="list" aria-controls="station-suggestions" aria-expanded="false">
+          <button type="submit" class="search-button">Find station <span aria-hidden="true">→</span></button>
+          <ul id="station-suggestions" class="suggestions" role="listbox" hidden></ul>
+        </form>
+        <div class="popular-searches"><span>Popular:</span><button type="button" data-station="Majestic">Majestic</button><button type="button" data-station="Indiranagar">Indiranagar</button><button type="button" data-station="Lalbagh">Lalbagh</button></div>
+      </div>
+      <div class="hero-note"><span class="note-icon">✦</span><span><strong>Explore beyond the platform</strong><br>Local places, all in one view</span></div>
+    </section>
+
+    <section class="network-strip" aria-label="Bengaluru Metro network">
+      <div class="network-intro"><span class="section-kicker">THE NETWORK</span><strong>Four lines. One connected city.</strong></div>
+      <div class="network-line purple-network"><span class="line-symbol"></span><div><strong>Purple Line</strong><small>Whitefield ↔ Challaghatta</small></div><b id="purple-count">— stations</b></div>
+      <div class="network-line green-network"><span class="line-symbol"></span><div><strong>Green Line</strong><small>Madavara ↔ Silk Institute</small></div><b id="green-count">— stations</b></div>
+      <div class="network-line yellow-network"><span class="line-symbol"></span><div><strong>Yellow Line</strong><small>RV Road ↔ Bommasandra</small></div><b id="yellow-count">— stations</b></div>
+      <div class="network-line pink-network"><span class="line-symbol"></span><div><strong>Pink Line</strong><small>JP Nagar 4th Phase ↔ Kalena Agrahara</small></div><b id="pink-count">— stations</b></div>
+    </section>
+
+    <section class="section station-section" id="stations">
+      <div class="section-heading">
+        <div><span class="section-kicker">PLAN YOUR STOP</span><h2>Find your station</h2><p>Search across operational metro lines to see station details.</p></div>
+        <div class="station-total"><strong id="station-count">—</strong><span>stations to explore</span></div>
+      </div>
+      <div class="station-layout">
+        <aside class="line-selector" aria-label="Filter stations by line">
+          <div class="selector-heading"><strong>Metro lines</strong><span>SELECT A LINE</span></div>
+          <button type="button" class="line-option active" data-line-filter="all" aria-pressed="true"><span class="line-symbol all-symbol"></span><span>All stations</span><span class="line-option-count" id="all-line-count">—</span></button>
+          <button type="button" class="line-option" data-line-filter="purple" aria-pressed="false"><span class="line-symbol"></span><span>Purple Line</span><span class="line-option-count" id="purple-line-count">—</span></button>
+          <button type="button" class="line-option" data-line-filter="green" aria-pressed="false"><span class="line-symbol"></span><span>Green Line</span><span class="line-option-count" id="green-line-count">—</span></button>
+          <button type="button" class="line-option" data-line-filter="yellow" aria-pressed="false"><span class="line-symbol"></span><span>Yellow Line</span><span class="line-option-count" id="yellow-line-count">—</span></button>
+          <button type="button" class="line-option" data-line-filter="pink" aria-pressed="false"><span class="line-symbol"></span><span>Pink Line</span><span class="line-option-count" id="pink-line-count">—</span></button>
+          <div class="interchange-note"><span class="interchange-icon">⇄</span><span><strong>Interchange stations</strong><small>Majestic · RV Road · Jayadeva</small></span></div>
+        </aside>
+        <div class="station-content">
+          <div class="station-toolbar"><div><strong>Browse stations</strong><span id="station-list-caption">Select a station for details</span></div><label class="sr-only" for="station-filter">Filter stations</label><input id="station-filter" type="search" placeholder="Filter stations…"></div>
+          <div id="station-grid" class="station-grid" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="station-detail-section" id="station-detail" aria-live="polite" hidden>
+      <div class="detail-heading"><div><span class="section-kicker">STATION DETAILS</span><h2 id="detail-name"></h2></div><button type="button" class="text-button" id="clear-station">Clear selection <span aria-hidden="true">×</span></button></div>
+      <div class="detail-grid">
+        <article class="detail-card overview-card">
+          <div class="detail-card-title"><span class="detail-icon">⌖</span><div><strong>Station overview</strong><small id="detail-line-label"></small></div></div>
+          <dl class="facts-grid">
+            <div><dt>Metro line</dt><dd id="detail-line"></dd></div>
+            <div><dt>Station type</dt><dd id="detail-type"></dd></div>
+            <div class="fact-wide"><dt>Location</dt><dd id="detail-location"></dd></div>
+            <div class="fact-wide"><dt>GPS coordinates</dt><dd id="detail-coordinates"></dd></div>
+            <div><dt>Previous station</dt><dd id="detail-previous"></dd></div>
+            <div><dt>Next station</dt><dd id="detail-next"></dd></div>
+          </dl>
+          <div class="interchange-detail" id="detail-interchange"></div>
+        </article>
+        <article class="detail-card service-card">
+          <div class="detail-card-title"><span class="detail-icon service-icon">◷</span><div><strong>Service & facilities</strong><small>Official information where available</small></div></div>
+          <div class="service-row"><span class="service-symbol">◷</span><div><strong>First train</strong><span id="detail-first-train">Not verified by BMRCL</span></div></div>
+          <div class="service-row"><span class="service-symbol">◷</span><div><strong>Last train</strong><span id="detail-last-train">Not verified by BMRCL</span></div></div>
+          <div class="facilities-box"><strong>Station facilities</strong><div id="detail-facilities"></div><small>Facility availability may vary by station; verify with BMRCL.</small></div>
+          <a class="official-link" href="https://english.bmrc.co.in/metro-timings/" target="_blank" rel="noopener noreferrer">Check BMRCL service updates <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section nearby-section" id="nearby">
+      <div class="section-heading nearby-heading">
+        <div><span class="section-kicker">MAKE IT A DAY OUT</span><h2>What’s nearby?</h2><p id="nearby-intro">Choose a station to discover local places around it.</p></div>
+        <button type="button" class="refresh-button" id="refresh-places" disabled><span aria-hidden="true">↻</span> Refresh places</button>
+      </div>
+      <div class="nearby-shell">
+        <div class="places-panel">
+          <div class="places-topline"><strong id="places-heading">Nearby places</strong><span id="places-count">Select a station</span></div>
+          <div class="category-filters" id="category-filters" aria-label="Filter places by category">
+            <button type="button" class="category-chip active" data-category="all" aria-pressed="true">All <span id="count-all">0</span></button>
+            <button type="button" class="category-chip" data-category="tourism" aria-pressed="false">Attractions</button>
+            <button type="button" class="category-chip" data-category="shopping" aria-pressed="false">Shopping</button>
+            <button type="button" class="category-chip" data-category="hospital" aria-pressed="false">Hospitals</button>
+            <button type="button" class="category-chip" data-category="restaurant" aria-pressed="false">Restaurants</button>
+            <button type="button" class="category-chip" data-category="hotel" aria-pressed="false">Hotels</button>
+            <button type="button" class="category-chip" data-category="railway" aria-pressed="false">Railway</button>
+            <button type="button" class="category-chip" data-category="bus" aria-pressed="false">Bus</button>
+            <button type="button" class="category-chip" data-category="park" aria-pressed="false">Parks</button>
+          </div>
+          <div class="places-list" id="places-list" aria-live="polite">
+            <div class="empty-places"><span class="empty-map-icon">⌖</span><strong>Places will appear here</strong><p>Select a metro station above to find nearby places.</p></div>
+          </div>
+          <p class="data-credit">Nearby data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+        </div>
+        <div class="map-panel" id="nearby-map">
+          <div id="map" role="region" aria-label="Map of selected metro station and nearby places"></div>
+          <div class="map-legend"><span><i class="legend-station"></i> Metro station</span><span><i class="legend-place"></i> Nearby place</span><span class="map-note">Map data © OpenStreetMap</span></div>
+          <div class="map-status" id="map-status">Select a station to load the map</div>
+        </div>
+      </div>
+      <p class="distance-note">Distances are straight-line estimates. Walking distances are approximate (1.25× direct distance), not turn-by-turn routing; use the place link for directions.</p>
+    </section>
+
+    <section class="source-note" aria-label="Data and sources">
+      <div class="source-mark">i</div><div><strong>About the data</strong><p>Operational line and station sequence are based on BMRCL’s <a href="https://english.bmrc.co.in/metro-network/" target="_blank" rel="noopener noreferrer">Metro Network</a> and its <a href="https://en.wikipedia.org/wiki/List_of_Namma_Metro_stations#Operational" target="_blank" rel="noopener noreferrer">published operational station list</a>. Place names and coordinates are retrieved from OpenStreetMap; coverage can vary. Station-specific train timings, type and facilities are shown as unavailable unless verified.</p></div>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="footer-brand" href="#">Bengaluru Metro Guide</a><span>Built for easier city journeys.</span><a href="https://english.bmrc.co.in/" target="_blank" rel="noopener noreferrer">BMRCL official website ↗</a></footer>
+</body>
+</html>
